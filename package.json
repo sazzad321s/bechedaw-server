@@ -1,12 +1,21 @@
 {
-  "name": "beardoo-server",
+  "name": "bechedaw-server",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Bechedaw.com Community Buy & Sell Marketplace Express.js Backend",
+  "main": "src/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "seed": "node src/scripts/seed.js",
+    "check": "node --check src/server.js"
   },
-  "keywords": [],
+  "keywords": [
+    "bechedaw",
+    "marketplace",
+    "express",
+    "mongodb",
+    "stripe"
+  ],
   "author": "",
   "license": "ISC",
   "type": "module",

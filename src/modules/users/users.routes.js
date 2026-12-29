@@ -86,4 +86,14 @@ router.patch(
   })
 );
 
+router.patch(
+  "/:id/seller-status",
+  verifyToken,
+  requireAdmin,
+  asyncHandler(async (req, res) => {
+    const user = await usersService.updateSellerAccountStatus(req.params.id, req.body.status);
+    return sendSuccess(res, user, `Seller status updated to ${req.body.status}`);
+  })
+);
+
 export default router;

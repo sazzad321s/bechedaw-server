@@ -191,3 +191,29 @@ export async function promoteUserToSeller(targetUserId) {
   );
   return sanitizeUser(updated);
 }
+
+export async function updateSellerAccountStatus(targetUserId, status) {
+  const { users } = getCollections();
+  const tid = toObjectId(targetUserId, "user ID");
+  if (!["approved", "rejected", "pending"].includes(status)) {
+    throw new AppError("Status must be approved, rejected, or pending", 400);
+  }
+  const target = await users.findOne({ _id: tid });
+  if (!target) throw new AppError("User not found", 404);
+  if (target.role === "admin") {
+    throw new AppError("Cannot change seller status of an admin account", 400);
+  }
+
+  const updated = await users.findOneAndUpdate(
+    { _id: tid },
+    {
+      $set: {
+        role: "seller",
+        sellerStatus: status,
+        updatedAt: new Date(),
+      },
+    },
+    { returnDocument: "after" }
+  );
+  return sanitizeUser(updated);
+}

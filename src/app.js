@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import { connectToDatabase } from "./config/db.js";
 import { env } from "./config/env.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 
@@ -36,6 +37,22 @@ export function createApp() {
 
   app.use(express.json({ limit: "2mb" }));
 
+  // Ensure MongoDB is connected in serverless environments (e.g. Vercel)
+  app.use("/api", async (_req, res, next) => {
+    try {
+      if (env.mongodbUri) {
+        await connectToDatabase();
+      }
+      next();
+    } catch (err) {
+      console.error("Database connection error:", err);
+      res.status(503).json({
+        success: false,
+        message: "Database connection unavailable",
+      });
+    }
+  });
+
   app.get("/", (_req, res) => {
     res.json({
       success: true,
@@ -68,3 +85,6 @@ export function createApp() {
 
   return app;
 }
+
+const app = createApp();
+export default app;
